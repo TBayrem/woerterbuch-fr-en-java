@@ -1,0 +1,2 @@
+===> Installer oracle 10 g 
+===> Copier le fichier USEERS.DBF dans C:\oraclexe\oradata\XE
