@@ -42,10 +42,13 @@ public class IFile {
   
 
    public Object write_EFile (){
+        if (OIS == null) return null;
         try {
             
             return OIS.readObject();
        
+        } catch (java.io.EOFException ende) {
+            return null; // Dateiende erreicht: kein Fehler
         } catch (ClassNotFoundException ex) {
             javax.swing.JOptionPane.showMessageDialog(null,  "Objet Introuvable dans le fichier ");
         } catch (IOException ex) {

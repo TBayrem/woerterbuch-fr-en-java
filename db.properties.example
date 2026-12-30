@@ -1,0 +1,4 @@
+# Kopieren nach db.properties und ausfuellen (diese Datei NICHT einchecken)
+url=jdbc:oracle:thin:@localhost:1521:XE
+user=
+password=

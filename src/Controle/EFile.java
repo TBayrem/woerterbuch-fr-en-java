@@ -56,4 +56,13 @@ public class EFile  {
  
     
     
+
+    /** Schreibt den Puffer und schließt die Datei; ohne diesen Aufruf konnte der Export leer bleiben. */
+    public void close() {
+        try {
+            if (OOS != null) OOS.close();
+        } catch (IOException ex) {
+            Logger.getLogger(EFile.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
 }

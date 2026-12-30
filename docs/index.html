@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wörterbuch Französisch ↔ Englisch (Java, Oracle)</title>
+<meta name="description" content="Desktop-Wörterbuch mit Suche in beide Richtungen, Admin-Bereich und Import/Export. Hier als Prototyp im Browser.">
+<style>
+:root{--bg:#fafaf7;--fg:#1d2327;--mut:#5b6670;--card:#fff;--line:#dde1e5;--acc:#1f5fbf;--acc2:#e8f0fc;--ok:#1b7f4b;--warn:#b25e00;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#14181c;--fg:#e8ebee;--mut:#9aa6b1;--card:#1c2228;--line:#2d363e;--acc:#6aa3ff;--acc2:#1d2a3d;--ok:#4cc38a;--warn:#f0a34a;--bad:#ff8a80}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+header.top nav{max-width:980px;margin:auto;padding:10px 16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+header.top nav b{margin-right:auto}header.top a{text-decoration:none;font-size:14px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+.hero{padding:48px 0 28px}.hero h1{font-size:clamp(26px,4.5vw,40px);line-height:1.2;margin:0 0 10px}
+.hero p.sub{font-size:18px;color:var(--mut);margin:0 0 16px;max-width:720px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.badge{background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+section{padding:26px 0;border-top:1px solid var(--line)}h2{font-size:24px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card h3{margin:0 0 6px;font-size:16px}
+.note{border-left:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.proto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.proto textarea{width:100%;min-height:110px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.proto button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.proto button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre.mono{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;margin:6px 0;max-height:420px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.flow .card{flex:1;min-width:150px;text-align:center}
+ul.clean{padding-left:20px}footer{padding:28px 0 48px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.badc{color:var(--bad)}.good{color:var(--ok)}
+</style>
+<style>.proto input[type=text],.proto select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:14px}
+.res{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}.res .w{font-size:20px;font-weight:600}.res small{color:var(--mut)}
+.proto table{border-collapse:collapse;width:100%;font-size:14px}.proto th,.proto td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.two{grid-template-columns:1fr}}.two input{width:100%}</style></head><body>
+<header class="top"><nav><b>Wörterbuch FR ↔ EN</b><a href="#ueberblick">Überblick</a><a href="#prototyp">Prototyp</a><a href="#ueberarbeitung">Überarbeitung</a><a href="#unterlagen">Unterlagen</a></nav></header>
+<main class="wrap">
+<div class="hero"><h1>Wörterbuch Französisch ↔ Englisch</h1>
+<p class="sub">Desktop-Anwendung in Java Swing mit Oracle-Datenbank: Suche in beide Richtungen mit Wortart und Beispielsatz, Admin-Bereich zur Pflege und Import/Export des Wortschatzes. Hochschulprojekt aus meiner Licence (ISG Tunis), 2026 überarbeitet.</p>
+<div class="badges"><span class="badge">Hochschulprojekt</span><span class="badge">Java · Swing · JDBC</span><span class="badge">Oracle · BCE-Architektur</span></div>
+<a class="btn" href="#prototyp">Prototyp ausprobieren</a> <a class="btn sec" href="https://github.com/TBayrem/woerterbuch-fr-en-java">Code auf GitHub</a></div>
+<section id="ueberblick"><h2>Aufbau</h2>
+<div class="grid"><div class="card"><h3>Boundary</h3>Oberflächen für Start und Anmeldung, Suche, Pflege und Import/Export</div><div class="card"><h3>Control</h3>Datenbankzugriff (<span class="mono">TTraduction</span>, <span class="mono">TAdmin</span>) und Dateien (<span class="mono">EFile</span>, <span class="mono">IFile</span>)</div><div class="card"><h3>Entity</h3>Datenobjekte <span class="mono">OTraduction</span> und <span class="mono">OAdmin</span>, serialisierbar für den Export</div><div class="card"><h3>Datenbank</h3>Tabelle <span class="mono">TRADUCTION</span>: Wort, Wortart und Beispiel je Sprache; Tabelle <span class="mono">ADMIN</span></div></div></section>
+<section id="prototyp"><h2>Prototyp: Suchen und pflegen</h2>
+<div class="proto"><div class="row"><select id="dir"><option value="fr">Französisch → Englisch</option><option value="an">Englisch → Französisch</option></select><input id="q" type="text" placeholder="z. B. maison" style="flex:1;min-width:180px"><button id="s">Suchen</button></div><div id="r"></div>
+<details style="margin-top:16px"><summary><b>Admin-Bereich</b> (Einträge anlegen, ändern, löschen)</summary>
+<div class="two" style="margin-top:10px"><input id="fr" placeholder="Wort FR"><input id="an" placeholder="Wort EN"><input id="tf" placeholder="Wortart FR (nom, verbe …)"><input id="ta" placeholder="Wortart EN (noun, verb …)"><input id="ef" placeholder="Beispielsatz FR"><input id="ea" placeholder="Beispielsatz EN"></div>
+<div class="row"><button id="add">Speichern</button><button class="sec" id="exp">Export (JSON)</button><label class="btn sec" style="font-size:14px;padding:6px 12px">Import <input type="file" id="imp" accept=".json" hidden></label><span id="am" class="mono"></span></div>
+<table><thead><tr><th>FR</th><th>EN</th><th>Wortart</th><th></th></tr></thead><tbody id="list"></tbody></table></details></div>
+<div class="note">Die Browser-Version bildet die Abläufe nach und speichert nur im Arbeitsspeicher. Im Original liegen die Daten in Oracle, der Export ist eine Datei mit serialisierten Java-Objekten.</div></section>
+<section id="ueberarbeitung"><h2>Überarbeitung 2026</h2>
+<ul class="clean"><li><b>SQL-Injection behoben:</b> alle Abfragen mit <span class="mono">PreparedStatement</span>, auch die Anmeldung</li><li><b>Änderungen korrekt:</b> <span class="mono">executeUpdate</span> statt <span class="mono">executeQuery</span> für Einfügen, Ändern, Löschen</li><li><b>Import korrigiert:</b> die alte Schleife übersprang jeden zweiten Eintrag</li><li><b>Export korrigiert:</b> die Datei wird jetzt geschlossen und vollständig geschrieben</li><li>Zugangsdaten in eine Konfigurationsdatei ausgelagert, Tabellenschema ergänzt</li></ul></section>
+<section id="unterlagen"><h2>Unterlagen</h2><ul class="clean"><li><a href="https://github.com/TBayrem/woerterbuch-fr-en-java">Repository auf GitHub</a> mit README und Schema</li><li><a href="https://tbayrem.github.io/">Portfolio</a></li></ul></section>
+</main>
+<footer><div class="wrap">Bayrem Trabelsi · M.Sc. Wirtschaftsinformatik, Hochschule Worms · <a href="https://github.com/TBayrem">github.com/TBayrem</a><br>Alle Daten bleiben im Browser.</div></footer>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=[['maison','nom','La maison est grande.','house','noun','The house is big.'],['apprendre','verbe','J\'aime apprendre.','to learn','verb','I like to learn.'],['rapide','adjectif','Le train est rapide.','fast','adjective','The train is fast.'],['livre','nom','Je lis un livre.','book','noun','I am reading a book.'],['travailler','verbe','Nous travaillons ensemble.','to work','verb','We work together.'],['bibliothèque','nom','La bibliothèque ouvre à 9 h.','library','noun','The library opens at 9.']].map(([fr,tf,ef,an,ta,ea])=>({fr,tf,ef,an,ta,ea}));
+const norm=s=>s.trim().toLowerCase();
+function search(){const d=$('dir').value,q=norm($('q').value);if(!q){$('r').innerHTML='';return}
+const t=D.find(x=>norm(d=='fr'?x.fr:x.an)==q);
+if(!t){const near=D.filter(x=>norm(d=='fr'?x.fr:x.an).startsWith(q.slice(0,2))).map(x=>d=='fr'?x.fr:x.an);$('r').innerHTML='<div class="res"><span class="badc">Kein Eintrag gefunden.</span>'+(near.length?' Meinten Sie: '+near.map(esc).join(', ')+'?':'')+'</div>';return}
+const [a,b]=d=='fr'?[['fr','tf','ef'],['an','ta','ea']]:[['an','ta','ea'],['fr','tf','ef']];
+$('r').innerHTML='<div class="res"><div class="w">'+esc(t[b[0]])+'</div><small>'+esc(t[b[1]])+'</small><p style="margin:6px 0 0"><i>'+esc(t[b[2]])+'</i><br><small>'+esc(t[a[0]])+' ('+esc(t[a[1]])+'): '+esc(t[a[2]])+'</small></p></div>'}
+function list(){$('list').innerHTML=D.map((x,i)=>'<tr><td>'+esc(x.fr)+'</td><td>'+esc(x.an)+'</td><td>'+esc(x.tf)+' / '+esc(x.ta)+'</td><td><button class="sec" data-e="'+i+'">Ändern</button> <button class="sec" data-d="'+i+'">Löschen</button></td></tr>').join('')}
+const F=['fr','an','tf','ta','ef','ea'];
+$('add').onclick=()=>{const o={};F.forEach(k=>o[k]=$(k).value.trim());if(!o.fr||!o.an){$('am').innerHTML='<span class="badc">Beide Wörter sind Pflicht.</span>';return}
+const i=D.findIndex(x=>norm(x.fr)==norm(o.fr));if(i>=0){D[i]=o;$('am').textContent='Eintrag geändert'}else{D.push(o);$('am').textContent='Eintrag angelegt'}F.forEach(k=>$(k).value='');list()};
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset.d!==undefined){D.splice(+t.dataset.d,1);$('am').textContent='Eintrag gelöscht';list()}if(t.dataset.e!==undefined){const x=D[+t.dataset.e];F.forEach(k=>$(k).value=x[k]||'')}});
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='woerterbuch_export.json';a.click()};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const n=JSON.parse(t).filter(x=>x.fr&&x.an);let c=0;n.forEach(o=>{if(!D.some(x=>norm(x.fr)==norm(o.fr))){D.push(o);c++}});$('am').textContent=c+' Einträge importiert';list()}catch(_){$('am').innerHTML='<span class="badc">Datei ist kein gültiger Export.</span>'}})};
+$('s').onclick=search;$('q').onkeydown=e=>{if(e.key=='Enter')search()};list();
+</script></body></html>

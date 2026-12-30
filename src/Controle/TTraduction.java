@@ -1,233 +1,124 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 package Controle;
+
+import Entity.OTraduction;
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
-import Entity.OTraduction ;
+import java.sql.SQLException;
+
 /**
+ * Zugriff auf die Tabelle TRADUCTION.
+ * Überarbeitet 2026: PreparedStatements statt zusammengesetzter SQL-Strings,
+ * executeUpdate für Änderungen und korrigierter Import.
  *
  * @author Bayrem
  */
 public class TTraduction {
-     private Connection C ;
+    private Connection c;
 
-     
     public TTraduction() {
-         try {
-            C =  DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:XE", "hr","hr");
-	} 
-         catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection xxxxx à la base des données");
-	}
-    }
-    
-    
-    public Boolean Find_Traduction_FR (OTraduction T) {
-      
         try {
-        if (C != null) {
-          Statement stmt ;
-          String query = "select AN , TYPEF , EXEMPLEF , TYPEA , EXEMPLEA from TRADUCTION where FR= '"+T.getFR()+"'"  ;
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-              T.setAN(rs.getString("AN"));
-              T.setAN_Exemp(rs.getString("EXEMPLEA"));
-              T.setAN_Type(rs.getString("TYPEA"));
-              T.setFR_Exemp(rs.getString("EXEMPLEF"));
-              T.setFR_Type(rs.getString("TYPEF"));
-              
-            return true ;
-          }
+            c = Db.connect();
+        } catch (SQLException e) {
+            Db.fehler("Fehler bei der Verbindung zur Datenbank");
         }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");  
-            
-        }
-        return false ;
-        
     }
-    
-    
-       public Boolean Find_Traduction_AN (OTraduction T) {
-      
-           try {
-        if (C != null) {
-          Statement stmt ;
-          String query = "select FR , TYPEF , EXEMPLEF , TYPEA , EXEMPLEA from TRADUCTION where AN= '"+T.getAN()+"'"  ;
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-              T.setFR(rs.getString("FR"));
-              T.setAN_Exemp(rs.getString("EXEMPLEA"));
-              T.setAN_Type(rs.getString("TYPEA"));
-              T.setFR_Exemp(rs.getString("EXEMPLEF"));
-              T.setFR_Type(rs.getString("TYPEF"));
-             return true ;
-          }
+
+    private Boolean find(OTraduction t, String spalte, String wert) {
+        if (c == null) return false;
+        String sql = "select FR, AN, TYPEF, EXEMPLEF, TYPEA, EXEMPLEA from TRADUCTION where " + spalte + " = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, wert);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return false;
+                t.setFR(rs.getString("FR"));
+                t.setAN(rs.getString("AN"));
+                t.setFR_Type(rs.getString("TYPEF"));
+                t.setFR_Exemp(rs.getString("EXEMPLEF"));
+                t.setAN_Type(rs.getString("TYPEA"));
+                t.setAN_Exemp(rs.getString("EXEMPLEA"));
+                return true;
+            }
+        } catch (SQLException ex) {
+            Db.fehler("Fehler beim Lesen aus der Datenbank");
+            return false;
         }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");   
-        }
-        return false ;
-        
     }
-       
-       
- public Boolean ADD_Traduction(OTraduction T) {
-      
-     try {
-        if (C != null) {
-          Statement stmt ;
-          String query = "insert into TRADUCTION Values ('"+T.getFR()+"','"+T.getFR_Type()+"','"+T.getFR_Exemp()+"','"+T.getAN()+"','"+T.getAN_Type()+"','"+T.getAN_Exemp()+"')" ;
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-               return   true ;
-          }
+
+    public Boolean Find_Traduction_FR(OTraduction t) { return find(t, "FR", t.getFR()); }
+
+    public Boolean Find_Traduction_AN(OTraduction t) { return find(t, "AN", t.getAN()); }
+
+    private int update(String sql, String... werte) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < werte.length; i++) ps.setString(i + 1, werte[i]);
+            return ps.executeUpdate();
         }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");   
-   
-         }
-       
-        return false ;
-    }   
-       
-       
-  public Boolean Modify_Traduction_FR(OTraduction T) {
-        
-      try {
-        if (C != null) {
-          Statement stmt ;
-          String query = query = "update TRADUCTION set AN = '"+T.getAN() + "' , TYPEF = '"+T.getFR_Type() + "' , EXEMPLEF ='"+T.getFR_Exemp()+"' , TYPEA ='"+T.getAN_Type()+"', EXEMPLEA ='"+T.getAN_Exemp()+"'  where FR= '"+T.getFR()+"'"  ;
-                         
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-           if (rs.next()){
-               return   true ;
-          }
-        }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");   
-    
-         }
-        return false  ;
-        
     }
-           
-  
- public Boolean Modify_Traduction_AN(OTraduction T) {
-       
-     try {
-        if (C != null) {
-          Statement stmt ;
-          String query = query = "update TRADUCTION set FR = '"+T.getFR() + "' , TYPEF = '"+T.getFR_Type() + "' , EXEMPLEF ='"+T.getFR_Exemp()+"' , TYPEA ='"+T.getAN_Type()+"', EXEMPLEA ='"+T.getAN_Exemp()+"'  where AN= '"+T.getAN()+"'"  ;
-                         
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-               return   true ;
-          }
-        }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");
-          
-        }
-        return false  ;
-        
-    }
-       
- 
- public Boolean DELETE_Traduction_FR(OTraduction T) {
-       
-     try {
-        if (C != null) {
-          Statement stmt ;
-          String query = query = "delete  from TRADUCTION  where FR= '"+T.getFR()+"'"  ;
-                         
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-               return  true ;
-          }
-        }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");  
-          
-        }
-        return false ;
-        
-    } 
- 
-  public Boolean DELETE_Traduction_AN(OTraduction T) {
-     
-      try {
-        if (C != null) {
-          Statement stmt ;
-          String query = query = "delete  from TRADUCTION  where AN= '"+T.getAN()+"'"  ;
-                         
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          if (rs.next()){
-               return   true ;
-          }
-        }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");   
-           
-        }
-        return false ;
-        
-    } 
-  
-  public Boolean Export_Traduction (String ch) {
-      EFile f = new EFile (ch) ;
+
+    private Boolean run(String sql, String... werte) {
+        if (c == null) return false;
         try {
-        if (C != null) {
-          Statement stmt ;
-          String query = "select FR, AN , TYPEF , EXEMPLEF , TYPEA , EXEMPLEA from TRADUCTION "  ;
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          while (rs.next()){
-             OTraduction OT = new OTraduction(rs.getString("FR"),rs.getString("TYPEF"),rs.getString("EXEMPLEF"),rs.getString("AN"),rs.getString("TYPEA"),rs.getString("EXEMPLEA"));
-             f.write_EFile(OT);
-          }
-          return true ;
+            return update(sql, werte) > 0;
+        } catch (SQLException ex) {
+            Db.fehler("Fehler beim Schreiben in die Datenbank");
+            return false;
         }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");  
-            
-        }
-        return false ;
-        
     }
-   public Boolean Import_Traduction (String ch) {
-      IFile f = new IFile (ch) ;
+
+    private static final String INSERT = "insert into TRADUCTION (FR, TYPEF, EXEMPLEF, AN, TYPEA, EXEMPLEA) values (?, ?, ?, ?, ?, ?)";
+
+    public Boolean ADD_Traduction(OTraduction t) {
+        return run(INSERT, t.getFR(), t.getFR_Type(), t.getFR_Exemp(), t.getAN(), t.getAN_Type(), t.getAN_Exemp());
+    }
+
+    public Boolean Modify_Traduction_FR(OTraduction t) {
+        return run("update TRADUCTION set AN = ?, TYPEF = ?, EXEMPLEF = ?, TYPEA = ?, EXEMPLEA = ? where FR = ?",
+                t.getAN(), t.getFR_Type(), t.getFR_Exemp(), t.getAN_Type(), t.getAN_Exemp(), t.getFR());
+    }
+
+    public Boolean Modify_Traduction_AN(OTraduction t) {
+        return run("update TRADUCTION set FR = ?, TYPEF = ?, EXEMPLEF = ?, TYPEA = ?, EXEMPLEA = ? where AN = ?",
+                t.getFR(), t.getFR_Type(), t.getFR_Exemp(), t.getAN_Type(), t.getAN_Exemp(), t.getAN());
+    }
+
+    public Boolean DELETE_Traduction_FR(OTraduction t) { return run("delete from TRADUCTION where FR = ?", t.getFR()); }
+
+    public Boolean DELETE_Traduction_AN(OTraduction t) { return run("delete from TRADUCTION where AN = ?", t.getAN()); }
+
+    /** Schreibt alle Einträge als serialisierte Objekte in eine Datei. */
+    public Boolean Export_Traduction(String pfad) {
+        if (c == null) return false;
+        EFile f = new EFile(pfad);
+        try (PreparedStatement ps = c.prepareStatement("select FR, AN, TYPEF, EXEMPLEF, TYPEA, EXEMPLEA from TRADUCTION");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                f.write_EFile(new OTraduction(rs.getString("FR"), rs.getString("TYPEF"), rs.getString("EXEMPLEF"),
+                        rs.getString("AN"), rs.getString("TYPEA"), rs.getString("EXEMPLEA")));
+            }
+            return true;
+        } catch (SQLException ex) {
+            Db.fehler("Fehler beim Export");
+            return false;
+        } finally {
+            f.close();
+        }
+    }
+
+    /** Liest eine Exportdatei und fügt jeden Eintrag ein. Früher wurde jedes zweite Objekt übersprungen. */
+    public Boolean Import_Traduction(String pfad) {
+        if (c == null) return false;
+        IFile f = new IFile(pfad);
         try {
-        if (C != null) {
-            while (f.write_EFile()!= null)
-            { OTraduction OT = (OTraduction) f.write_EFile() ;
-          Statement stmt ;
-          String query = "insert into TRADUCTION Values ('"+OT.getFR()+"','"+OT.getFR_Type()+"','"+OT.getFR_Exemp()+"','"+OT.getAN()+"','"+OT.getAN_Type()+"','"+OT.getAN_Exemp()+"')" ;
-          stmt = C.createStatement();
-          ResultSet rs= stmt.executeQuery(query);
-          }
-          return true ;
+            Object o;
+            while ((o = f.write_EFile()) != null) {
+                OTraduction t = (OTraduction) o;
+                update(INSERT, t.getFR(), t.getFR_Type(), t.getFR_Exemp(), t.getAN(), t.getAN_Type(), t.getAN_Exemp());
+            }
+            return true;
+        } catch (SQLException ex) {
+            Db.fehler("Fehler beim Import");
+            return false;
         }
-         } catch (SQLException ex){
-            javax.swing.JOptionPane.showMessageDialog(null,  "Eureur du Connection à la base des données");  
-            
-        }
-        return false ;
-        
     }
-  
 }
